@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusDesk: IT help desk</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="masthead">
+    <p class="brand">CampusDesk</p>
+    <nav aria-label="Main">
+      <button type="button" data-view="submit">Report a problem</button>
+      <button type="button" data-view="lookup">Check a ticket</button>
+      <button type="button" data-view="queue">Technician queue</button>
+    </nav>
+    <div id="session" class="session" hidden>
+      <span id="session-name"></span>
+      <button type="button" id="logout-button" class="link-button">Log out</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- J2: create a ticket -->
+    <section id="view-submit" aria-labelledby="h-submit">
+      <h1 id="h-submit">Report an IT problem</h1>
+      <p class="lede">Tell us what is wrong. You will get a reference number to check progress.</p>
+
+      <div id="submit-summary" class="form-summary" role="alert" hidden></div>
+
+      <form id="ticket-form" class="stack" method="post" action="/api/tickets">
+        <div class="field">
+          <label for="requester_name">Your name</label>
+          <input id="requester_name" name="requester_name" type="text" autocomplete="name" required minlength="2" maxlength="80" aria-describedby="err-requester_name">
+          <p class="field-error" id="err-requester_name" hidden></p>
+        </div>
+        <div class="field">
+          <label for="requester_email">University email</label>
+          <input id="requester_email" name="requester_email" type="email" autocomplete="email" required maxlength="254" aria-describedby="err-requester_email">
+          <p class="field-error" id="err-requester_email" hidden></p>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="category">Type of problem</label>
+            <select id="category" name="category" required aria-describedby="err-category">
+              <option value="">Choose one</option>
+              <option value="wifi">Wi-Fi and network</option>
+              <option value="account">Account and password</option>
+              <option value="printing">Printing</option>
+              <option value="software">Software</option>
+              <option value="hardware">Hardware</option>
+              <option value="other">Something else</option>
+            </select>
+            <p class="field-error" id="err-category" hidden></p>
+          </div>
+          <div class="field">
+            <label for="priority">How urgent is it?</label>
+            <select id="priority" name="priority" required aria-describedby="err-priority">
+              <option value="">Choose one</option>
+              <option value="low">Low: can wait</option>
+              <option value="normal">Normal</option>
+              <option value="high">High: blocks my work</option>
+              <option value="urgent">Urgent: deadline or exam today</option>
+            </select>
+            <p class="field-error" id="err-priority" hidden></p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="subject">Short summary</label>
+          <input id="subject" name="subject" type="text" required minlength="5" maxlength="100" aria-describedby="err-subject">
+          <p class="field-error" id="err-subject" hidden></p>
+        </div>
+        <div class="field">
+          <label for="description">What happened?</label>
+          <textarea id="description" name="description" rows="6" required minlength="20" maxlength="1000" aria-describedby="hint-description err-description"></textarea>
+          <p class="hint" id="hint-description">20 to 1000 characters. Say where you are and what you already tried.</p>
+          <p class="field-error" id="err-description" hidden></p>
+        </div>
+        <button type="submit" id="submit-button" class="primary">Send ticket</button>
+      </form>
+
+      <div id="submit-done" class="panel" role="status" tabindex="-1" hidden>
+        <h2>Ticket received</h2>
+        <p>Your reference is <strong class="ref" id="done-ref"></strong>. Keep it, with your email, to check progress.</p>
+        <button type="button" id="another-button">Report another problem</button>
+      </div>
+    </section>
+
+    <!-- J1 (requester): look up one ticket -->
+    <section id="view-lookup" aria-labelledby="h-lookup" hidden>
+      <h1 id="h-lookup">Check a ticket</h1>
+      <p class="lede">Enter the reference you were given and the email you used.</p>
+
+      <form id="lookup-form" class="stack" method="get" action="/api/lookup">
+        <div class="field">
+          <label for="lookup-ref">Reference</label>
+          <input id="lookup-ref" name="ref" type="text" required maxlength="9" autocapitalize="characters" autocomplete="off" aria-describedby="err-ref">
+          <p class="field-error" id="err-ref" hidden></p>
+        </div>
+        <div class="field">
+          <label for="lookup-email">Email</label>
+          <input id="lookup-email" name="email" type="email" required maxlength="254" aria-describedby="err-email">
+          <p class="field-error" id="err-email" hidden></p>
+        </div>
+        <button type="submit" class="primary">Find ticket</button>
+      </form>
+
+      <div id="lookup-message" class="form-summary" role="alert" hidden></div>
+      <div id="lookup-result" class="panel" role="status" tabindex="-1" hidden></div>
+    </section>
+
+    <!-- J1 + J3 (technician) -->
+    <section id="view-queue" aria-labelledby="h-queue" hidden>
+      <h1 id="h-queue">Technician queue</h1>
+
+      <div id="login-panel">
+        <p class="lede">Technicians log in to see and update tickets.</p>
+        <div id="login-message" class="form-summary" role="alert" hidden></div>
+        <form id="login-form" class="stack narrow" method="post" action="/api/login">
+          <div class="field">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" autocomplete="username" required maxlength="60">
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200">
+          </div>
+          <button type="submit" class="primary">Log in</button>
+        </form>
+      </div>
+
+      <div id="queue-panel" hidden>
+        <form id="filters" class="filters" role="search" aria-label="Filter tickets">
+          <div class="field grow">
+            <label for="f-q">Search</label>
+            <input id="f-q" type="search" maxlength="100" placeholder="Subject, description, name or reference">
+          </div>
+          <div class="field">
+            <label for="f-status">Status</label>
+            <select id="f-status">
+              <option value="">All</option>
+              <option value="open">Open</option>
+              <option value="in_progress">In progress</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-priority">Priority</label>
+            <select id="f-priority">
+              <option value="">All</option>
+              <option value="urgent">Urgent</option>
+              <option value="high">High</option>
+              <option value="normal">Normal</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-category">Type</label>
+            <select id="f-category">
+              <option value="">All</option>
+              <option value="wifi">Wi-Fi and network</option>
+              <option value="account">Account and password</option>
+              <option value="printing">Printing</option>
+              <option value="software">Software</option>
+              <option value="hardware">Hardware</option>
+              <option value="other">Something else</option>
+            </select>
+          </div>
+        </form>
+
+        <p id="counts" class="counts" aria-live="polite"></p>
+
+        <div class="queue-layout" id="queue-layout">
+          <div class="queue-list">
+            <p id="list-message" class="list-message" aria-live="polite"></p>
+            <ul id="ticket-list" class="ticket-list" aria-label="Tickets"></ul>
+          </div>
+          <section id="detail" class="detail" aria-label="Ticket details" tabindex="-1"></section>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>

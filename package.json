@@ -1,0 +1,13 @@
+{
+  "name": "campusdesk",
+  "version": "1.0.0",
+  "description": "CampusDesk: an IT help desk ServiceHub (CSE362c / CSE5531 project)",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "seed": "node --disable-warning=ExperimentalWarning scripts/seed.js",
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test"
+  }
+}
