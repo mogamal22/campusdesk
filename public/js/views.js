@@ -221,6 +221,7 @@ function resolvedFooter(state, ticket) {
 
 function updateForm(state, ticket) {
   const { draft, detailFieldErrors: errs } = state;
+  const isLead = state.user.role === 'lead';
   const fieldError = (name) => (errs[name] ? h('p', { class: 'field-error', id: `u-err-${name}` }, errs[name]) : null);
 
   return h(
@@ -234,12 +235,18 @@ function updateForm(state, ticket) {
       h('label', { for: 'u-assignee' }, 'Assigned to'),
       h(
         'select',
-        { id: 'u-assignee', 'aria-invalid': errs.assignee_id ? 'true' : false },
+        {
+          id: 'u-assignee',
+          disabled: !isLead,
+          'aria-describedby': isLead ? false : 'hint-assignee',
+          'aria-invalid': errs.assignee_id ? 'true' : false,
+        },
         h('option', { value: '', selected: draft.assignee_id === '' }, 'Nobody'),
         state.technicians.map((tech) =>
           h('option', { value: tech.id, selected: String(tech.id) === String(draft.assignee_id) }, tech.display_name),
         ),
       ),
+      isLead ? null : h('p', { class: 'hint', id: 'hint-assignee' }, 'Only the lead can assign tickets.'),
       fieldError('assignee_id'),
     ),
     h(

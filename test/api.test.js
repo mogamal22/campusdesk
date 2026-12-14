@@ -189,23 +189,68 @@ describe('J3 review and update', () => {
     assert.equal(app.db.prepare('SELECT status FROM tickets WHERE id = ?').get(id).status, 'open');
   });
 
-  test('technician moves a ticket open -> in_progress -> resolved and history records it', async () => {
-    const cookie = await login('tech');
+  test('lead assigns, then the technician moves it open -> in_progress -> resolved and history records it', async () => {
+    const techCookie = await login('tech');
+    const leadCookie = await login('lead');
     const { id } = await newTicket();
 
-    let res = await call('PATCH', `/api/tickets/${id}`, { status: 'in_progress', assignee_id: techId }, cookie);
+    let res = await call('PATCH', `/api/tickets/${id}`, { assignee_id: techId }, leadCookie);
     assert.equal(res.status, 200);
-    assert.equal(res.body.ticket.status, 'in_progress');
     assert.equal(res.body.ticket.assignee_name, 'Tech Tom');
 
-    res = await call('PATCH', `/api/tickets/${id}`, { status: 'resolved', resolution_note: 'Replaced the access point.' }, cookie);
+    res = await call('PATCH', `/api/tickets/${id}`, { status: 'in_progress' }, techCookie);
+    assert.equal(res.status, 200);
+    assert.equal(res.body.ticket.status, 'in_progress');
+
+    res = await call('PATCH', `/api/tickets/${id}`, { status: 'resolved', resolution_note: 'Replaced the access point.' }, techCookie);
     assert.equal(res.status, 200);
 
     const row = app.db.prepare('SELECT * FROM tickets WHERE id = ?').get(id);
     assert.equal(row.status, 'resolved');
     assert.equal(row.resolution_note, 'Replaced the access point.');
-    const actions = res.body.history.map((h) => h.action);
-    assert.deepEqual(actions, ['created', 'assigned', 'status_changed', 'status_changed']);
+    assert.deepEqual(res.body.history.map((h) => h.action), ['created', 'assigned', 'status_changed', 'status_changed']);
+  });
+
+  test('ACCESS RULE: only the lead can assign, reassign, or unassign', async () => {
+    const techCookie = await login('tech');
+    const leadCookie = await login('lead');
+    const { id } = await newTicket();
+
+    // technician: 403 and nothing changes
+    let res = await call('PATCH', `/api/tickets/${id}`, { assignee_id: techId }, techCookie);
+    assert.equal(res.status, 403);
+    assert.equal(res.body.error.code, 'forbidden');
+    assert.equal(app.db.prepare('SELECT assignee_id FROM tickets WHERE id = ?').get(id).assignee_id, null);
+
+    // not logged in: 401
+    assert.equal((await call('PATCH', `/api/tickets/${id}`, { assignee_id: techId })).status, 401);
+
+    // lead: can assign, reassign, and unassign
+    res = await call('PATCH', `/api/tickets/${id}`, { assignee_id: techId }, leadCookie);
+    assert.equal(res.status, 200);
+    res = await call('PATCH', `/api/tickets/${id}`, { assignee_id: leadId }, leadCookie);
+    assert.equal(res.status, 200);
+    assert.equal(res.body.ticket.assignee_name, 'Lead Lee');
+    res = await call('PATCH', `/api/tickets/${id}`, { assignee_id: null }, leadCookie);
+    assert.equal(res.status, 200);
+    assert.equal(app.db.prepare('SELECT assignee_id FROM tickets WHERE id = ?').get(id).assignee_id, null);
+  });
+
+  test('ACCESS RULE: a technician cannot take over or drop an assigned ticket, but can still change its status', async () => {
+    const techCookie = await login('tech');
+    const leadCookie = await login('lead');
+    const { id } = await newTicket();
+    await call('PATCH', `/api/tickets/${id}`, { assignee_id: leadId }, leadCookie);
+
+    let res = await call('PATCH', `/api/tickets/${id}`, { assignee_id: null }, techCookie);
+    assert.equal(res.status, 403);
+    res = await call('PATCH', `/api/tickets/${id}`, { assignee_id: techId }, techCookie);
+    assert.equal(res.status, 403);
+    assert.equal(app.db.prepare('SELECT assignee_id FROM tickets WHERE id = ?').get(id).assignee_id, leadId);
+
+    // sending the assignee that is already set is not a change, so it is allowed
+    res = await call('PATCH', `/api/tickets/${id}`, { status: 'in_progress', assignee_id: leadId }, techCookie);
+    assert.equal(res.status, 200);
   });
 
   test('BUSINESS RULE: cannot skip from open straight to resolved', async () => {
@@ -229,20 +274,25 @@ describe('J3 review and update', () => {
     assert.equal(row.resolution_note, null);
   });
 
-  test('BUSINESS RULE: an urgent ticket needs an assignee before work starts', async () => {
-    const cookie = await login('tech');
+  test('BUSINESS RULE: an urgent ticket needs an assignee before work starts (only the lead can supply one)', async () => {
+    const techCookie = await login('tech');
+    const leadCookie = await login('lead');
     const { id } = await newTicket({ priority: 'urgent' });
-    let res = await call('PATCH', `/api/tickets/${id}`, { status: 'in_progress' }, cookie);
+
+    let res = await call('PATCH', `/api/tickets/${id}`, { status: 'in_progress' }, techCookie);
     assert.equal(res.status, 409);
     assert.equal(res.body.error.code, 'urgent_needs_assignee');
     assert.equal(app.db.prepare('SELECT status FROM tickets WHERE id = ?').get(id).status, 'open');
 
-    res = await call('PATCH', `/api/tickets/${id}`, { status: 'in_progress', assignee_id: techId }, cookie);
+    res = await call('PATCH', `/api/tickets/${id}`, { status: 'in_progress', assignee_id: techId }, techCookie);
+    assert.equal(res.status, 403); // technician cannot assign
+
+    res = await call('PATCH', `/api/tickets/${id}`, { status: 'in_progress', assignee_id: techId }, leadCookie);
     assert.equal(res.status, 200);
   });
 
   test('a resolved ticket is locked', async () => {
-    const cookie = await login('tech');
+    const cookie = await login('lead');
     const { id } = await newTicket();
     await call('PATCH', `/api/tickets/${id}`, { status: 'in_progress' }, cookie);
     await call('PATCH', `/api/tickets/${id}`, { status: 'resolved', resolution_note: 'Cleared the queue.' }, cookie);
@@ -252,7 +302,7 @@ describe('J3 review and update', () => {
   });
 
   test('unknown fields, bad assignees, and empty updates are rejected', async () => {
-    const cookie = await login('tech');
+    const cookie = await login('lead');
     const { id } = await newTicket();
     let res = await call('PATCH', `/api/tickets/${id}`, { priority: 'low' }, cookie);
     assert.equal(res.status, 400);

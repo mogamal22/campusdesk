@@ -10,7 +10,7 @@ const dbPath = process.env.DB_PATH || path.join('data', 'helpdesk.db');
 const db = openDb(dbPath);
 
 const accounts = [
-  { username: 'lead', display_name: 'DR.Ahmed', role: 'lead' },
+  { username: 'lead', display_name: 'Dr.Ahmed Ayoub', role: 'lead' },
   { username: 'tech1', display_name: 'Mostafa', role: 'technician' },
   { username: 'tech2', display_name: 'Fares', role: 'technician' },
 ];
@@ -28,10 +28,10 @@ for (const account of accounts) {
 
 if (db.prepare('SELECT COUNT(*) AS n FROM tickets').get().n === 0) {
   const samples = [
-    ['Amira Samy', 'amira.samy@example.edu', 'wifi', 'high', 'Wi-Fi drops in library', 'The campus Wi-Fi disconnects every few minutes on the second floor of the library, so I cannot finish online quizzes.'],
-    ['Karim Nabil', 'karim.nabil@example.edu', 'account', 'urgent', 'Locked out before exam', 'My student account is locked after a password reset and I have an online exam starting this afternoon.'],
-    ['Salma Fathy', 'salma.fathy@example.edu', 'printing', 'normal', 'Lab printer prints blank pages', 'The printer in lab B12 prints blank pages for every job I send, even from different computers.'],
-    ['Youssef Magdy', 'youssef.magdy@example.edu', 'software', 'low', 'Need MATLAB on lab PC', 'Please install MATLAB on the shared computer in room C3, it is required for the signals course.'],
+    ['Amr Yehia', 'amr.yehia@example.edu', 'wifi', 'high', 'Wi-Fi drops in library', 'The campus Wi-Fi disconnects every few minutes on the second floor of the library, so I cannot finish online quizzes.'],
+    ['Omar Alaa', 'omar.alaa@example.edu', 'account', 'urgent', 'Locked out before exam', 'My student account is locked after a password reset and I have an online exam starting this afternoon.'],
+    ['Youssef Nabih', 'youssef.nabih@example.edu', 'printing', 'normal', 'Lab printer prints blank pages', 'The printer in lab B12 prints blank pages for every job I send, even from different computers.'],
+    ['Mohamed Raed', 'mohamed.raed@example.edu', 'software', 'low', 'Need MATLAB on lab PC', 'Please install MATLAB on the shared computer in room C3, it is required for the signals course.'],
   ];
   for (const [requester_name, requester_email, category, priority, subject, description] of samples)
     createTicket(db, { requester_name, requester_email, category, priority, subject, description });

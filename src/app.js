@@ -207,6 +207,12 @@ export function createApp({
     const current = id && tickets.getTicket(db, id);
     if (!current) throw new HttpError(404, 'not_found', 'Ticket not found.');
 
+    // ---- access rule: only the lead assigns, reassigns, or unassigns tickets ----
+    if ('assignee_id' in data && data.assignee_id !== current.assignee_id && user.role !== 'lead')
+      throw new HttpError(403, 'forbidden', 'Only the lead can assign tickets.', {
+        assignee_id: 'Ask the lead to assign this ticket.',
+      });
+
     // ---- business rules ----
     if (current.status === 'resolved')
       throw new HttpError(409, 'ticket_locked', 'A resolved ticket cannot be changed.');
@@ -225,8 +231,8 @@ export function createApp({
       });
 
     if (newStatus === 'in_progress' && current.priority === 'urgent' && newAssignee === null)
-      throw new HttpError(409, 'urgent_needs_assignee', 'An urgent ticket needs an assignee before work starts.', {
-        assignee_id: 'Assign a technician first.',
+      throw new HttpError(409, 'urgent_needs_assignee', 'An urgent ticket needs an assignee before work starts. Ask the lead to assign it.', {
+        assignee_id: 'The lead must assign a technician first.',
       });
 
     if ('resolution_note' in data && newStatus !== 'resolved')

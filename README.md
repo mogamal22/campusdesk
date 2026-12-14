@@ -6,12 +6,7 @@ A small ServiceHub web app for CSE362c / CSE5531 (Fall 2026). Students and staff
 
 - **Node.js 22.13 or newer** (check with `node -v`). Nothing else: the project uses only Node's built-in modules, so there is **no `npm install` step** and no packages to download.
 
-when powershell is opened (running script isnt allowed on the system)
- in terminal
- Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-
 ## Setup and run
-
 
 ```bash
 # 1. Create the database, technician accounts and sample tickets
@@ -37,7 +32,7 @@ To start fresh, stop the server, delete the `data/` folder, and run the seed aga
 npm test
 ```
 
-Runs 26 automated API tests against a temporary database (it never touches `data/`).
+Runs 28 automated API tests against a temporary database (it never touches `data/`).
 
 ## The three user journeys
 
@@ -51,16 +46,28 @@ Runs 26 automated API tests against a temporary database (it never touches `data
 - Request: `POST /api/tickets` returns `201`, or `400` with field-level errors (nothing saved).
 
 **J3 Review or update**
-- A logged-in technician opens a ticket, assigns it, moves its status forward, and writes a resolution note when resolving. The detail view, list, and history update.
-- Request: `PATCH /api/tickets/:id`. No login gives `401`.
+- The **lead** assigns tickets to technicians (and can reassign or unassign them). Any logged-in **technician** can move a ticket's status forward and write the resolution note when resolving. Technicians see who a ticket is assigned to but cannot change it. The detail view, list, and history update.
+- Request: `PATCH /api/tickets/:id`. No login gives `401`; a technician trying to change the assignee gets `403`.
+
+## Roles and access rules (enforced by the server)
+
+| Action | Not logged in | Technician | Lead |
+| --- | --- | --- | --- |
+| Submit a ticket, look up own ticket | yes | yes | yes |
+| Browse the queue, open tickets | no (401) | yes | yes |
+| Move status forward, add resolution note | no (401) | yes | yes |
+| **Assign, reassign, or unassign a ticket** | no (401) | **no (403)** | **yes** |
+| Delete a resolved ticket | no (401) | no (403) | yes |
+
+A technician who sends the assignee a ticket already has (no change) is not blocked.
 
 ## Business rules (enforced by the server)
 
 1. Status only moves forward: Open, then In progress, then Resolved (otherwise `409 invalid_transition`).
 2. A ticket cannot be resolved without a resolution note (`409 resolution_note_required`).
-3. An urgent ticket needs an assignee before work starts (`409 urgent_needs_assignee`).
+3. An urgent ticket needs an assignee before work starts (`409 urgent_needs_assignee`). Because only the lead assigns, a technician must ask the lead to assign an urgent ticket first.
 4. A resolved ticket is locked (`409 ticket_locked`).
-5. Only a lead technician can delete a ticket, and only a resolved one (`403` / `409`).
+5. A lead can delete a ticket, but only a resolved one (`409` otherwise).
 
 ## API summary
 
@@ -70,7 +77,7 @@ Runs 26 automated API tests against a temporary database (it never touches `data
 | `GET /api/lookup?ref=&email=` | anyone (needs matching email) | 200 | 400, 404 |
 | `GET /api/tickets?q=&status=&priority=&category=` | technician | 200 | 400, 401 |
 | `GET /api/tickets/:id` | technician | 200 | 401, 404 |
-| `PATCH /api/tickets/:id` | technician | 200 | 400, 401, 404, 409 |
+| `PATCH /api/tickets/:id` | technician (status, note); lead only (assignee) | 200 | 400, 401, 403, 404, 409 |
 | `DELETE /api/tickets/:id` | lead only | 204 | 401, 403, 404, 409 |
 | `POST /api/login`, `POST /api/logout`, `GET /api/me` | | 200 / 204 | 400, 401, 429 |
 | `GET /api/technicians` | technician | 200 | 401 |
@@ -100,7 +107,7 @@ Front-end modules: `api.js` (the only code that calls the server), `state.js` (e
 | --- | --- | --- |
 | SQL injection | Parameterised queries only | test "SQL injection text is stored as plain text" |
 | Script injection (XSS) | UI builds elements with text nodes, never HTML strings; Content-Security-Policy blocks inline scripts | test for headers; try a subject like `<img src=x onerror=alert(1)>` and see it shown as text |
-| Unauthorised updates | Session cookie plus server-side role checks | tests "no login gives 401", "delete: technician gets 403" |
+| Unauthorised updates | Session cookie plus server-side role checks | tests "no login gives 401", "only the lead can assign", "delete: technician gets 403" |
 | Password theft | Salted scrypt hashes; passwords never in the repo | test "passwords are stored hashed" |
 | Password guessing | Failed-login limit per IP and username (429) | test "repeated failed logins are blocked" |
 | Session theft / CSRF | `HttpOnly` and `SameSite=Strict` cookie; JSON-only writes | test "cookie is HttpOnly + SameSite=Strict" |
