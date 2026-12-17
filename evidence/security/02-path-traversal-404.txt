@@ -1,0 +1,52 @@
+==================================================================
+CampusDesk evidence - security/02-path-traversal-404.txt
+
+Shows: three attempts to read files outside public/, all refused with 404
+Run:   17 December 2026, clean copy of the repository, database created
+       by scripts/seed.js, v22.24.0, Linux, server on 127.0.0.1:3100
+==================================================================
+
+$ bash -c echo '--- GET /../package.json ---'; curl -sS -i --path-as-is 'http://127.0.0.1:3100/../package.json'; echo; echo '--- GET /%2e%2e/package.json ---'; curl -sS -i 'http://127.0.0.1:3100/%2e%2e/package.json'; echo; echo '--- GET /js/../../package.json ---'; curl -sS -i --path-as-is 'http://127.0.0.1:3100/js/../../package.json'
+
+--- GET /../package.json ---
+HTTP/1.1 404 Not Found
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+X-Frame-Options: DENY
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+Date: Thu, 17 Dec 2026 13:40:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":{"code":"not_found","message":"Not found."}}
+--- GET /%2e%2e/package.json ---
+HTTP/1.1 404 Not Found
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+X-Frame-Options: DENY
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+Date: Thu, 17 Dec 2026 13:40:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":{"code":"not_found","message":"Not found."}}
+--- GET /js/../../package.json ---
+HTTP/1.1 404 Not Found
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+X-Frame-Options: DENY
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+Date: Thu, 17 Dec 2026 13:40:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":{"code":"not_found","message":"Not found."}}
