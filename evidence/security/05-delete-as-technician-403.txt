@@ -1,0 +1,23 @@
+==================================================================
+CampusDesk evidence - security/05-delete-as-technician-403.txt
+
+Shows: a technician deleting a ticket is refused with 403
+Run:   17 December 2026, clean copy of the repository, database created
+       by scripts/seed.js, v22.24.0, Linux, server on 127.0.0.1:3100
+==================================================================
+
+$ curl -sS -i -b /tmp/ev/tmp/tech.jar -X DELETE http://127.0.0.1:3100/api/tickets/7
+
+HTTP/1.1 403 Forbidden
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+X-Frame-Options: DENY
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+Date: Thu, 17 Dec 2026 13:40:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":{"code":"forbidden","message":"Only a lead technician can do this."}}
