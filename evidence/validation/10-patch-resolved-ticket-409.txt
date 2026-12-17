@@ -1,0 +1,23 @@
+==================================================================
+CampusDesk evidence - validation/10-patch-resolved-ticket-409.txt
+
+Shows: a resolved ticket is locked: any further change gets 409 ticket_locked
+Run:   17 December 2026, clean copy of the repository, database created
+       by scripts/seed.js, v22.24.0, Linux, server on 127.0.0.1:3100
+==================================================================
+
+$ curl -sS -i -b /tmp/ev/tmp/lead.jar -X PATCH http://127.0.0.1:3100/api/tickets/7 -H Content-Type: application/json -d {"status":"in_progress"}
+
+HTTP/1.1 409 Conflict
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+X-Frame-Options: DENY
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+Date: Thu, 17 Dec 2026 13:40:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":{"code":"ticket_locked","message":"A resolved ticket cannot be changed."}}
