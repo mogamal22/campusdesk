@@ -1,0 +1,23 @@
+==================================================================
+CampusDesk evidence - security/04-assign-as-technician-403.txt
+
+Shows: a technician changing the assignee is refused with 403, and the rule is checked on the server, not hidden in the interface
+Run:   17 December 2026, clean copy of the repository, database created
+       by scripts/seed.js, v22.24.0, Linux, server on 127.0.0.1:3100
+==================================================================
+
+$ curl -sS -i -b /tmp/ev/tmp/tech.jar -X PATCH http://127.0.0.1:3100/api/tickets/6 -H Content-Type: application/json -d {"assignee_id":1}
+
+HTTP/1.1 403 Forbidden
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+X-Frame-Options: DENY
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+Date: Thu, 17 Dec 2026 13:40:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":{"code":"forbidden","message":"Only the lead can assign tickets.","fields":{"assignee_id":"Ask the lead to assign this ticket."}}}
