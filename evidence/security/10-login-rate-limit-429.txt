@@ -1,0 +1,33 @@
+==================================================================
+CampusDesk evidence - security/10-login-rate-limit-429.txt
+
+Shows: repeated failed logins for the same username are cut off with 429 after five attempts, which limits password guessing
+Run:   17 December 2026, clean copy of the repository, database created
+       by scripts/seed.js, v22.24.0, Linux, server on 127.0.0.1:3100
+==================================================================
+
+$ six attempts: curl -sS -X POST .../api/login -d {"username":"nobody","password":"wrong"}
+
+attempt 1: status 401
+attempt 2: status 401
+attempt 3: status 401
+attempt 4: status 401
+attempt 5: status 401
+attempt 6: status 429
+
+--- the sixth attempt in full ---
+
+HTTP/1.1 429 Too Many Requests
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+X-Frame-Options: DENY
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+Date: Thu, 17 Dec 2026 13:40:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":{"code":"too_many_attempts","message":"Too many failed logins. Wait a few minutes and try again."}}
+The limiter lives in memory, so it resets when the server restarts. The README says so.
