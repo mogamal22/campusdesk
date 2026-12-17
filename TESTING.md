@@ -124,7 +124,7 @@ Run with `npm start` and `curl`, after seeding. Each line is what was sent and w
 
 ## Screenshots
 
-Five screenshots from the running application on 17 December 2026, at a 1280x1200 window size. They are the images in `evidence/ui/`. The paths below are relative to the repository root, so they display when this document is read next to the `evidence` folder, and they are the same files the evidence folder holds.
+Five screenshots from the running application. They are the images in `evidence/ui/`. The paths below are relative to the repository root, so they display when this document is read next to the `evidence` folder, and they are the same files the evidence folder holds.
 
 ![The report form filled in, before sending](evidence/ui/01-report-form-filled-before-submit.png)
 
