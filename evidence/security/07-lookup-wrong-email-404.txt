@@ -1,0 +1,38 @@
+==================================================================
+CampusDesk evidence - security/07-lookup-wrong-email-404.txt
+
+Shows: a wrong email and an unknown reference give exactly the same 404, so the endpoint cannot be used to discover which references exist
+Run:   17 December 2026, clean copy of the repository, database created
+       by scripts/seed.js, v22.24.0, Linux, server on 127.0.0.1:3100
+==================================================================
+
+$ bash -c echo '--- right reference, wrong email ---'; curl -sS -i 'http://127.0.0.1:3100/api/lookup?ref=HD-334NHA&email=someone.else@msa.edu.eg'; echo; echo '--- reference that never existed ---'; curl -sS -i 'http://127.0.0.1:3100/api/lookup?ref=HD-ZZZZZZ&email=fares.ahmed@msa.edu.eg'
+
+--- right reference, wrong email ---
+HTTP/1.1 404 Not Found
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+X-Frame-Options: DENY
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+Date: Thu, 17 Dec 2026 13:40:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":{"code":"not_found","message":"No ticket matches that reference and email."}}
+--- reference that never existed ---
+HTTP/1.1 404 Not Found
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+X-Frame-Options: DENY
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+Date: Thu, 17 Dec 2026 13:40:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":{"code":"not_found","message":"No ticket matches that reference and email."}}
