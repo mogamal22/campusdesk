@@ -1,0 +1,23 @@
+==================================================================
+CampusDesk evidence - validation/04-post-malformed-json-400.txt
+
+Shows: a body that is not valid JSON is refused before any field is read
+Run:   17 December 2026, clean copy of the repository, database created
+       by scripts/seed.js, v22.24.0, Linux, server on 127.0.0.1:3100
+==================================================================
+
+$ curl -sS -i -X POST http://127.0.0.1:3100/api/tickets -H Content-Type: application/json -d {"requester_name":
+
+HTTP/1.1 400 Bad Request
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+X-Frame-Options: DENY
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+Date: Thu, 17 Dec 2026 13:40:02 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":{"code":"invalid_json","message":"The request body is not valid JSON."}}
