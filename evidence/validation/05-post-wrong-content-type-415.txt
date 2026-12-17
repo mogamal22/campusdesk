@@ -1,0 +1,23 @@
+==================================================================
+CampusDesk evidence - validation/05-post-wrong-content-type-415.txt
+
+Shows: a body sent as plain text instead of JSON is refused with 415
+Run:   17 December 2026, clean copy of the repository, database created
+       by scripts/seed.js, v22.24.0, Linux, server on 127.0.0.1:3100
+==================================================================
+
+$ curl -sS -i -X POST http://127.0.0.1:3100/api/tickets -H Content-Type: text/plain -d requester_name=x
+
+HTTP/1.1 415 Unsupported Media Type
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+X-Frame-Options: DENY
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+Date: Thu, 17 Dec 2026 13:40:02 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":{"code":"unsupported_media_type","message":"Send the request as application/json."}}
