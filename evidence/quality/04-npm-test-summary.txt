@@ -1,0 +1,60 @@
+==================================================================
+CampusDesk evidence - quality/04-npm-test-summary.txt
+
+Shows: the counts from the run in 03, and the name of every test,
+       grouped by the journey it belongs to, so a reader can see what
+       each one proves without opening the code
+==================================================================
+
+$ npm test  (summary lines)
+
+# tests 28
+# suites 6
+# pass 28
+# fail 0
+# duration_ms 1195.760391
+
+--- every test that ran, grouped by suite ---
+J2 create a ticket
+   1. valid submission returns 201 and stores a row plus history
+   2. invalid submissions return 400 with field errors and save nothing
+   3. a requester cannot choose status or assignee when creating
+   4. SQL injection text is stored as plain text and the table survives
+   5. wrong content type, bad JSON, and oversized bodies are rejected
+
+J1 browse, search and filter
+   6. the technician queue requires login
+   7. filters and search return only matching stored tickets
+   8. invalid filter values return 400
+   9. % in a search is literal, not a wildcard
+  10. requester lookup needs the matching email and hides private fields
+
+J3 review and update
+  11. no login gives 401 and the stored ticket is unchanged
+  12. lead assigns, then the technician moves it open -> in_progress -> resolved and history records it
+  13. ACCESS RULE: only the lead can assign, reassign, or unassign
+  14. ACCESS RULE: a technician cannot take over or drop an assigned ticket, but can still change its status
+  15. BUSINESS RULE: cannot skip from open straight to resolved
+  16. BUSINESS RULE: cannot resolve without a resolution note
+  17. BUSINESS RULE: an urgent ticket needs an assignee before work starts (only the lead can supply one)
+  18. a resolved ticket is locked
+  19. unknown fields, bad assignees, and empty updates are rejected
+  20. delete: technician gets 403, lead needs a resolved ticket, then 204
+
+login and sessions
+  21. wrong credentials return 401 and the cookie is HttpOnly + SameSite=Strict
+  22. passwords are stored hashed, never in plain text
+  23. repeated failed logins are blocked with 429
+  24. logout ends the session
+
+security checks
+  25. responses carry security headers
+  26. path traversal cannot read files outside public/
+  27. unknown API routes give 404 and wrong methods give 405
+
+persistence
+  28. a ticket and a login session survive a server restart
+
+total named tests listed above: 28
+
+tests passed: 28   failed: 0

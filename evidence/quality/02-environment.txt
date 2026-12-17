@@ -1,0 +1,17 @@
+==================================================================
+CampusDesk evidence - quality/02-environment.txt
+
+Shows: the exact runtime the evidence was produced on
+Run:   17 December 2026, clean copy of the repository, database created
+       by scripts/seed.js, v22.24.0, Linux, server on 127.0.0.1:3100
+==================================================================
+
+$ node -v; npm -v; uname -srm; date -u
+
+v22.24.0
+10.9.9
+Linux 6.1.190+ x86_64
+Thu Dec 17 13:40:01 UTC 2026
+
+Node requirement in package.json: engines.node = >=22.13
+Node requirement stated in the README: Node.js 22.13 or newer

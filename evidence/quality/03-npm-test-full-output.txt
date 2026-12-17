@@ -1,0 +1,234 @@
+==================================================================
+CampusDesk evidence - quality/03-npm-test-full-output.txt
+
+Shows: the complete output of the automated test suite on this clean copy
+Run:   17 December 2026, clean copy of the repository, database created
+       by scripts/seed.js, v22.24.0, Linux, server on 127.0.0.1:3100
+==================================================================
+
+$ npm test
+
+
+> campusdesk@1.0.0 test
+> node --disable-warning=ExperimentalWarning --test
+
+TAP version 13
+# Subtest: J2 create a ticket
+    # Subtest: valid submission returns 201 and stores a row plus history
+    ok 1 - valid submission returns 201 and stores a row plus history
+      ---
+      duration_ms: 21.095289
+      type: 'test'
+      ...
+    # Subtest: invalid submissions return 400 with field errors and save nothing
+    ok 2 - invalid submissions return 400 with field errors and save nothing
+      ---
+      duration_ms: 16.491368
+      type: 'test'
+      ...
+    # Subtest: a requester cannot choose status or assignee when creating
+    ok 3 - a requester cannot choose status or assignee when creating
+      ---
+      duration_ms: 6.874777
+      type: 'test'
+      ...
+    # Subtest: SQL injection text is stored as plain text and the table survives
+    ok 4 - SQL injection text is stored as plain text and the table survives
+      ---
+      duration_ms: 4.545559
+      type: 'test'
+      ...
+    # Subtest: wrong content type, bad JSON, and oversized bodies are rejected
+    ok 5 - wrong content type, bad JSON, and oversized bodies are rejected
+      ---
+      duration_ms: 4.175509
+      type: 'test'
+      ...
+    1..5
+ok 1 - J2 create a ticket
+  ---
+  duration_ms: 126.358163
+  type: 'suite'
+  ...
+# Subtest: J1 browse, search and filter
+    # Subtest: the technician queue requires login
+    ok 1 - the technician queue requires login
+      ---
+      duration_ms: 4.453625
+      type: 'test'
+      ...
+    # Subtest: filters and search return only matching stored tickets
+    ok 2 - filters and search return only matching stored tickets
+      ---
+      duration_ms: 43.003837
+      type: 'test'
+      ...
+    # Subtest: invalid filter values return 400
+    ok 3 - invalid filter values return 400
+      ---
+      duration_ms: 32.391734
+      type: 'test'
+      ...
+    # Subtest: % in a search is literal, not a wildcard
+    ok 4 - % in a search is literal, not a wildcard
+      ---
+      duration_ms: 36.523635
+      type: 'test'
+      ...
+    # Subtest: requester lookup needs the matching email and hides private fields
+    ok 5 - requester lookup needs the matching email and hides private fields
+      ---
+      duration_ms: 7.243097
+      type: 'test'
+      ...
+    1..5
+ok 2 - J1 browse, search and filter
+  ---
+  duration_ms: 124.401227
+  type: 'suite'
+  ...
+# Subtest: J3 review and update
+    # Subtest: no login gives 401 and the stored ticket is unchanged
+    ok 1 - no login gives 401 and the stored ticket is unchanged
+      ---
+      duration_ms: 6.451486
+      type: 'test'
+      ...
+    # Subtest: lead assigns, then the technician moves it open -> in_progress -> resolved and history records it
+    ok 2 - lead assigns, then the technician moves it open -> in_progress -> resolved and history records it
+      ---
+      duration_ms: 71.992722
+      type: 'test'
+      ...
+    # Subtest: ACCESS RULE: only the lead can assign, reassign, or unassign
+    ok 3 - ACCESS RULE: only the lead can assign, reassign, or unassign
+      ---
+      duration_ms: 76.829992
+      type: 'test'
+      ...
+    # Subtest: ACCESS RULE: a technician cannot take over or drop an assigned ticket, but can still change its status
+    ok 4 - ACCESS RULE: a technician cannot take over or drop an assigned ticket, but can still change its status
+      ---
+      duration_ms: 75.47329
+      type: 'test'
+      ...
+    # Subtest: BUSINESS RULE: cannot skip from open straight to resolved
+    ok 5 - BUSINESS RULE: cannot skip from open straight to resolved
+      ---
+      duration_ms: 35.064905
+      type: 'test'
+      ...
+    # Subtest: BUSINESS RULE: cannot resolve without a resolution note
+    ok 6 - BUSINESS RULE: cannot resolve without a resolution note
+      ---
+      duration_ms: 37.191075
+      type: 'test'
+      ...
+    # Subtest: BUSINESS RULE: an urgent ticket needs an assignee before work starts (only the lead can supply one)
+    ok 7 - BUSINESS RULE: an urgent ticket needs an assignee before work starts (only the lead can supply one)
+      ---
+      duration_ms: 71.181636
+      type: 'test'
+      ...
+    # Subtest: a resolved ticket is locked
+    ok 8 - a resolved ticket is locked
+      ---
+      duration_ms: 38.909014
+      type: 'test'
+      ...
+    # Subtest: unknown fields, bad assignees, and empty updates are rejected
+    ok 9 - unknown fields, bad assignees, and empty updates are rejected
+      ---
+      duration_ms: 37.369948
+      type: 'test'
+      ...
+    # Subtest: delete: technician gets 403, lead needs a resolved ticket, then 204
+    ok 10 - delete: technician gets 403, lead needs a resolved ticket, then 204
+      ---
+      duration_ms: 74.803694
+      type: 'test'
+      ...
+    1..10
+ok 3 - J3 review and update
+  ---
+  duration_ms: 525.857982
+  type: 'suite'
+  ...
+# Subtest: login and sessions
+    # Subtest: wrong credentials return 401 and the cookie is HttpOnly + SameSite=Strict
+    ok 1 - wrong credentials return 401 and the cookie is HttpOnly + SameSite=Strict
+      ---
+      duration_ms: 61.373681
+      type: 'test'
+      ...
+    # Subtest: passwords are stored hashed, never in plain text
+    ok 2 - passwords are stored hashed, never in plain text
+      ---
+      duration_ms: 0.282531
+      type: 'test'
+      ...
+    # Subtest: repeated failed logins are blocked with 429
+    ok 3 - repeated failed logins are blocked with 429
+      ---
+      duration_ms: 151.249681
+      type: 'test'
+      ...
+    # Subtest: logout ends the session
+    ok 4 - logout ends the session
+      ---
+      duration_ms: 35.411724
+      type: 'test'
+      ...
+    1..4
+ok 4 - login and sessions
+  ---
+  duration_ms: 248.541974
+  type: 'suite'
+  ...
+# Subtest: security checks
+    # Subtest: responses carry security headers
+    ok 1 - responses carry security headers
+      ---
+      duration_ms: 2.095577
+      type: 'test'
+      ...
+    # Subtest: path traversal cannot read files outside public/
+    ok 2 - path traversal cannot read files outside public/
+      ---
+      duration_ms: 3.183775
+      type: 'test'
+      ...
+    # Subtest: unknown API routes give 404 and wrong methods give 405
+    ok 3 - unknown API routes give 404 and wrong methods give 405
+      ---
+      duration_ms: 2.082335
+      type: 'test'
+      ...
+    1..3
+ok 5 - security checks
+  ---
+  duration_ms: 7.53929
+  type: 'suite'
+  ...
+# Subtest: persistence
+    # Subtest: a ticket and a login session survive a server restart
+    ok 1 - a ticket and a login session survive a server restart
+      ---
+      duration_ms: 39.596559
+      type: 'test'
+      ...
+    1..1
+ok 6 - persistence
+  ---
+  duration_ms: 39.695245
+  type: 'suite'
+  ...
+1..6
+# tests 28
+# suites 6
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1195.760391

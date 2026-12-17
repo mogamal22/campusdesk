@@ -1,0 +1,19 @@
+==================================================================
+CampusDesk evidence - quality/05-server-start.txt
+
+Shows: the server starting from the seeded database, with no npm install step
+Run:   17 December 2026, clean copy of the repository, database created
+       by scripts/seed.js, v22.24.0, Linux, server on 127.0.0.1:3100
+==================================================================
+
+$ npm start
+
+
+> campusdesk@1.0.0 start
+> node --disable-warning=ExperimentalWarning server.js
+
+CampusDesk running at http://localhost:3100  (database: data/helpdesk.db)
+
+--- readiness check ---
+$ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3100/
+200

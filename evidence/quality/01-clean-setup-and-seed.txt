@@ -1,0 +1,33 @@
+==================================================================
+CampusDesk evidence - quality/01-clean-setup-and-seed.txt
+
+Shows: the repository copied to an empty directory, the committed data folder removed, and the database rebuilt by the seed script alone
+Run:   17 December 2026, clean copy of the repository, database created
+       by scripts/seed.js, v22.24.0, Linux, server on 127.0.0.1:3100
+==================================================================
+
+$ cp -r campusdesk /tmp/ev/run && cd /tmp/ev/run && rm -rf data
+$ SEED_PASSWORD=<throwaway> npm run seed
+
+Files in the clean copy after removing data/: 19 (the repository holds 20; the one removed was the committed database file)
+data/ exists before seeding: no
+
+--- seed output ---
+
+> campusdesk@1.0.0 seed
+> node --disable-warning=ExperimentalWarning scripts/seed.js
+
+Database: data/helpdesk.db
+  lead (lead) password: evidence-run-pass
+  tech1 (technician) password: evidence-run-pass
+  tech2 (technician) password: evidence-run-pass
+  added 4 sample tickets
+
+--- result ---
+data/ exists after seeding: yes, 49152 bytes
+tables in the new database and their row counts:
+  sessions (0 rows)
+  sqlite_sequence (3 rows)
+  ticket_history (4 rows)
+  tickets (4 rows)
+  users (3 rows)
