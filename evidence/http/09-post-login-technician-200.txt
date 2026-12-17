@@ -1,0 +1,24 @@
+==================================================================
+CampusDesk evidence - http/09-post-login-technician-200.txt
+
+Shows: a second account logging in, to show the technician role doing the work
+Run:   17 December 2026, clean copy of the repository, database created
+       by scripts/seed.js, v22.24.0, Linux, server on 127.0.0.1:3100
+==================================================================
+
+$ curl -sS -i -c /tmp/ev/tmp/tech.jar -X POST http://127.0.0.1:3100/api/login -H Content-Type: application/json -d {"username":"tech1","password":"evidence-run-pass"}
+
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+X-Frame-Options: DENY
+Set-Cookie: sid=<token masked in this copy>; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+Date: Thu, 17 Dec 2026 13:40:02 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"user":{"id":2,"username":"tech1","display_name":"Mostafa","role":"technician"}}

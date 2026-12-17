@@ -1,0 +1,22 @@
+==================================================================
+CampusDesk evidence - http/00-journey-order.txt
+
+Shows: the order the transcripts in this folder were produced in; each file is one step of one of the three journeys
+Run:   17 December 2026, clean copy of the repository, database created
+       by scripts/seed.js, v22.24.0, Linux, server on 127.0.0.1:3100
+==================================================================
+
+The three journeys from the README, run in order against one server:
+
+  J2 submit       01 (ticket created, 201), 02 (requester lookup, 200)
+  J1 browse       03 (login as lead), 04 (who am I), 05 (technician list),
+                  06 (filtered queue), 07 (one ticket by id)
+  J3 review       08 (lead assigns), 09 (login as technician),
+                  10 (status to In progress), 11 (resolve with a note),
+                  12 (lead deletes the resolved ticket)
+
+Each file holds the command, the request, and the full response with its
+status line and headers. Cookies are kept in a file between steps.
+
+Note: the create response returns the reference, not the internal id, so
+the id used in steps 07 to 12 is read from the queue in step 06.

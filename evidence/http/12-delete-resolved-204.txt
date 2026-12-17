@@ -1,0 +1,20 @@
+==================================================================
+CampusDesk evidence - http/12-delete-resolved-204.txt
+
+Shows: the lead deleting a resolved ticket, which returns 204 with no body
+Run:   17 December 2026, clean copy of the repository, database created
+       by scripts/seed.js, v22.24.0, Linux, server on 127.0.0.1:3100
+==================================================================
+
+$ curl -sS -i -b /tmp/ev/tmp/lead.jar -X DELETE http://127.0.0.1:3100/api/tickets/5
+
+HTTP/1.1 204 No Content
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+X-Frame-Options: DENY
+Date: Thu, 17 Dec 2026 13:40:02 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+
