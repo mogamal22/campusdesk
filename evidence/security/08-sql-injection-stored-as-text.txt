@@ -1,0 +1,30 @@
+==================================================================
+CampusDesk evidence - security/08-sql-injection-stored-as-text.txt
+
+Shows: a SQL fragment sent as a ticket subject is stored and returned as ordinary text; the tickets table still answers afterwards
+Run:   17 December 2026, clean copy of the repository, database created
+       by scripts/seed.js, v22.24.0, Linux, server on 127.0.0.1:3100
+==================================================================
+
+$ curl -sS -i -X POST .../api/tickets -d {"subject":"SQL text as a subject: DROP TABLE tickets; --", ...}
+
+HTTP/1.1 201 Created
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+X-Frame-Options: DENY
+Location: /api/lookup
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+Date: Thu, 17 Dec 2026 13:40:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"ticket":{"ref":"HD-K6ZL6R","status":"open","subject":"SQL text as a subject: DROP TABLE tickets; --"}}
+--- the row as the server returns it (the subject is plain text) ---
+
+{"ticket":{"id":8,"ref":"HD-6SZFY3","subject":"SQL text as a subject: DROP TABLE tickets","requester_name":"Test Injection","requester_email":"injection@msa.edu.eg","category":"software","priority":"low","description":"Checking that SQL sent as text is stored as text and never executed by the database.","status":"open","assignee_id":null,"assignee_name":null,"resolution_note":null,"created_at":"2026-12-17 13:40:03","updated_at":"2026-12-17 13:40:03"},"history":[{"id":13,"action":"created","from_status":null,"to_status":"open","note":null,"created_at":"2026-12-17 13:40:03","actor_name":null}]}
+--- the tickets table still answers after those subjects were stored ---
+
+GET /api/tickets -> 200
